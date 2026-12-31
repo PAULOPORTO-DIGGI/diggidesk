@@ -529,7 +529,16 @@ jobs:
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/Diggidesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
 
+      - name: Upload Diggidesk Windows EXE
+        if: env.UPLOAD_ARTIFACT == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Diggidesk-windows-${{ matrix.job.arch }}-exe
+          path: ./SignOutput/Diggidesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
+          if-no-files-found: error
+
       - name: Add MSBuild to PATH
+        if: ${{ false }}
         uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
         with:
           # Select the MSBuild process architecture; -p:Platform sets the MSI target.
@@ -539,7 +548,7 @@ jobs:
           msbuild-architecture: ${{ matrix.job.arch == 'aarch64' && 'arm64' || 'x86' }}
 
       - name: Build MSI custom actions
-        if: env.UPLOAD_ARTIFACT == 'true'
+        if: ${{ false }}
         working-directory: res/msi
         run: |
           nuget restore msi.sln
@@ -554,6 +563,7 @@ jobs:
         run: python res/job.py sign_files "./res/msi/CustomActions/$env:MSI_PLATFORM/Release" .dll
 
       - name: Build msi
+        if: ${{ false }}
         # Both packages must embed the same signed DLL. Rebuilding the project reference would replace it.
         # Builds the MSI for the matrix arch. res/msi (WiX v4 + native CustomActions) carries
         # both x64 and ARM64 platform configs; WcaUtil/DUtil ship arm64 libs. msbuild platform
@@ -569,6 +579,7 @@ jobs:
           sha256sum ../../SignOutput/Diggidesk-*.msi
 
       - name: Build pre-built MSI template
+        if: ${{ false }}
         # Two things this works around: preprocess.py rewrites res/msi in place, so the
         # tree is reset around this second variant; and it locates the app as
         # <app-name>.exe inside the dist, so the dist copy is renamed to match.
@@ -630,7 +641,7 @@ jobs:
           }
 
       - name: Upload unsigned msi template
-        if: env.UPLOAD_ARTIFACT == 'true'
+        if: ${{ false }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: rustdesk-unsigned-msi-template-${{ matrix.job.arch }}
@@ -665,7 +676,6 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            ./SignOutput/Diggidesk-*.msi
             ./SignOutput/Diggidesk-*.exe
 
   # The fallback for the flutter version, we use Sciter for 32bit Windows.
