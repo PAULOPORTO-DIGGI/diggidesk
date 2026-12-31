@@ -3882,9 +3882,9 @@ class _LogoState extends State<_Logo> {
             },
           );
           return Container(
-            constraints: BoxConstraints(maxWidth: 300, maxHeight: 60),
+            constraints: BoxConstraints(maxWidth: 260, maxHeight: 120),
             child: image,
-          ).marginOnly(left: 12, right: 12, top: 12);
+          ).marginOnly(left: 12, right: 12, top: 16, bottom: 4);
         }
         return const Offstage();
       },
